@@ -1,4 +1,4 @@
-export const API_BASE = 'http://127.0.0.1:8000/api';
+export const API_BASE = (window.__API_BASE__ || '').replace(/\/$/, '') + '/api';
 
 export async function getData() {
   const response = await fetch(`${API_BASE}/data`);

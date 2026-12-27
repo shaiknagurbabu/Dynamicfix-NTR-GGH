@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+import os
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "dashboard.json"
@@ -130,7 +131,8 @@ def log_activity(action: str, project: str, section: str, record_id: str = "") -
 
 
 app = FastAPI(title="DynamicFix Payment Dashboard")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
+allowed_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "*").split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_credentials=False, allow_methods=["*"], allow_headers=["*"])
 
 
 @app.get("/api/data")

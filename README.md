@@ -28,3 +28,16 @@ The React modules are in `frontend/src/pages/`:
 - VendorPage.js
 
 The Python CRUD API and persistent seed data are in `backend/main.py`.
+
+## Deployment
+
+1. Deploy `backend/` to Render using `render.yaml`.
+2. Set `CORS_ORIGINS` to the frontend URL, not `*`, for production.
+3. Deploy `frontend/` to Netlify, Vercel, or GitHub Pages.
+4. Set `window.__API_BASE__` in `frontend/config.js` to the deployed FastAPI origin.
+
+Example:
+
+```js
+window.__API_BASE__ = "https://dynamicfix-api.onrender.com";
+```
