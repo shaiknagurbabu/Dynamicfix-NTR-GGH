@@ -6,7 +6,10 @@ from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 import os
+import csv
+import io
 
 BASE_DIR = Path(__file__).resolve().parent
 runtime_dir = Path("/tmp") if os.getenv("VERCEL") else BASE_DIR
@@ -178,6 +181,56 @@ def clear_activity():
 @app.get("/api/backup")
 def backup_data():
     return load_data()
+
+
+@app.get("/api/reports/csv")
+def report_csv():
+    data = load_data()
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["Type", "Date", "Project", "Name", "Category / Item", "Amount", "Status"])
+    for project in ("ntr", "ggh"):
+        for row in data[project]["outstanding"]:
+            writer.writerow(["Outstanding", "", project, row.get("payee", ""), row.get("category", ""), row.get("pending", 0), "Pending"])
+        for row in data[project]["history"]:
+            writer.writerow(["History", row.get("date", ""), project, row.get("payee", ""), row.get("category", ""), row.get("amount", 0), row.get("status", "Recorded")])
+        for row in data[project]["daily"]:
+            writer.writerow(["Daily", row.get("date", ""), project, row.get("sender", ""), f"Workers: {row.get('workers', 0)}", row.get("totalPayable", 0), "Recorded"])
+        for row in data[project]["vendor"]:
+            writer.writerow(["Vendor", row.get("date", ""), project, row.get("vendor", ""), row.get("item", ""), row.get("amount", 0), "Recorded"])
+    content = "\ufeff" + buffer.getvalue()
+    return Response(content=content, media_type="text/csv; charset=utf-8", headers={"Content-Disposition": "attachment; filename=dynamicfix-report.csv"})
+
+
+@app.get("/api/reports/xls")
+def report_xls():
+    data = load_data()
+    rows = [["Project", "Type", "Date", "Name", "Category / Item", "Amount", "Status"]]
+    for project in ("ntr", "ggh"):
+        for row in data[project]["outstanding"]:
+            rows.append([project, "Outstanding", "", row.get("payee", ""), row.get("category", ""), row.get("pending", 0), "Pending"])
+        for row in data[project]["history"]:
+            rows.append([project, "History", row.get("date", ""), row.get("payee", ""), row.get("category", ""), row.get("amount", 0), row.get("status", "Recorded")])
+        for row in data[project]["daily"]:
+            rows.append([project, "Daily", row.get("date", ""), row.get("sender", ""), f"Workers: {row.get('workers', 0)}", row.get("totalPayable", 0), "Recorded"])
+        for row in data[project]["vendor"]:
+            rows.append([project, "Vendor", row.get("date", ""), row.get("vendor", ""), row.get("item", ""), row.get("amount", 0), "Recorded"])
+    buffer = io.StringIO()
+    buffer.write("<table>")
+    for row in rows:
+        buffer.write("<tr>")
+        for cell in row:
+            buffer.write(f"<td>{cell}</td>")
+        buffer.write("</tr>")
+    buffer.write("</table>")
+    return Response(content=buffer.getvalue(), media_type="application/vnd.ms-excel", headers={"Content-Disposition": "attachment; filename=dynamicfix-report.xls"})
+
+
+@app.get("/api/reports/json")
+def report_json():
+    import json
+    content = json.dumps(load_data(), ensure_ascii=False, indent=2)
+    return Response(content=content, media_type="application/json", headers={"Content-Disposition": "attachment; filename=dynamicfix-backup.json"})
 
 
 @app.post("/api/restore")
