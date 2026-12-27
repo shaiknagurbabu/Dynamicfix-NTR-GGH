@@ -9,8 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 import os
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_FILE = BASE_DIR / "dashboard.json"
-ACTIVITY_FILE = BASE_DIR / "activity.json"
+runtime_dir = Path("/tmp") if os.getenv("VERCEL") else BASE_DIR
+DATA_FILE = runtime_dir / "dashboard.json"
+ACTIVITY_FILE = runtime_dir / "activity.json"
 
 
 def uid(prefix: str = "") -> str:
