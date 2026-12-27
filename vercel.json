@@ -1,0 +1,8 @@
+{
+  "buildCommand": "rm -rf dist && mkdir -p dist && cp -R frontend/* dist/",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {"source": "/api/(.*)", "destination": "/api/index"},
+    {"source": "/(.*)", "destination": "/index.html"}
+  ]
+}

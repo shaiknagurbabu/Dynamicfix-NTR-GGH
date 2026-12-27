@@ -31,6 +31,12 @@ The Python CRUD API and persistent seed data are in `backend/main.py`.
 
 ## Deployment
 
+### Vercel single-project deployment
+
+Import `https://github.com/shaiknagurbabu/Dynamicfix-NTR-GGH` into Vercel. Set the project root to the repository root. The included `frontend/vercel.json` serves the React frontend and routes `/api/*` to FastAPI.
+
+### Render backend deployment
+
 1. Deploy `backend/` to Render using `render.yaml`.
 2. Set `CORS_ORIGINS` to the frontend URL, not `*`, for production.
 3. Deploy `frontend/` to Netlify, Vercel, or GitHub Pages.
