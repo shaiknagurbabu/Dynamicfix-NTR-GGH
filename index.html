@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DynamicFix Payment Dashboard</title>
+  <style>
+    :root { --ntr:#1F3864; --ggh:#1B5E5A; --ink:#172033; --muted:#667085; --line:#e5e7eb; --bg:#f4f6f8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Aptos", "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+    button,input,select { font:inherit; }
+    button { cursor:pointer; }
+    .shell { display:grid; grid-template-columns:248px minmax(0,1fr); min-height:100vh; }
+    .sidebar { position:sticky; top:0; height:100vh; background:#111827; color:#fff; padding:18px 14px; overflow-y:auto; }
+    .brand { display:flex; align-items:center; gap:10px; padding:2px 8px 18px; border-bottom:1px solid #293445; }
+    .brand-mark { width:38px; height:38px; border-radius:8px; display:grid; place-items:center; background:#fff; color:#111827; font-weight:900; }
+    .brand b { display:block; font-size:14px; }
+    .brand small { color:#aeb8c7; }
+    .nav-group { margin-top:18px; }
+    .nav-label { color:#8f9caf; font-size:10px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; padding:0 8px 7px; }
+    .nav-btn { width:100%; border:0; border-radius:7px; background:transparent; color:#cbd3df; text-align:left; padding:10px 11px; margin:2px 0; display:flex; align-items:center; gap:9px; }
+    .nav-btn:hover { background:#1f2937; color:#fff; }
+    .nav-btn.active { background:#344054; color:#fff; }
+    .nav-dot { width:8px; height:8px; border-radius:50%; background:#94a3b8; }
+    .nav-btn[data-view^="ntr"] .nav-dot { background:#6688b9; }
+    .nav-btn[data-view^="ggh"] .nav-dot { background:#65aaa4; }
+    .main { min-width:0; }
+    .topbar { height:74px; background:#fff; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 24px; position:sticky; top:0; z-index:20; }
+    .topbar h1 { margin:0; font-size:20px; }
+    .topbar p { margin:3px 0 0; color:var(--muted); font-size:12px; }
+    .actions { display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+    .btn { border:1px solid var(--line); border-radius:7px; background:#fff; color:#334155; padding:8px 10px; font-size:12px; font-weight:700; }
+    .btn:hover { background:#f8fafc; }
+    .btn.primary { border-color:transparent; color:#fff; background:#334155; }
+    .btn.ntr { background:var(--ntr); color:#fff; border-color:var(--ntr); }
+    .btn.ggh { background:var(--ggh); color:#fff; border-color:var(--ggh); }
+    .btn.danger { background:#fff1f2; color:#be123c; border-color:#fecdd3; }
+    #content { padding:20px 24px 40px; }
+    .grid-kpi { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:10px; }
+    .kpi { padding:18px; }
+    .kpi-label { color:#667085; font-size:11px; font-weight:800; text-transform:uppercase; }
+    .kpi-value { margin-top:8px; font-size:24px; font-weight:900; }
+    .kpi-meta { display:flex; justify-content:space-between; margin-top:12px; font-size:11px; }
+    .ntr { color:var(--ntr); } .ggh { color:var(--ggh); } .amber { color:#b45309; }
+    .section { margin-top:14px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-bottom:1px solid var(--line); }
+    .section-head h2 { margin:0; font-size:14px; }
+    .section-head p { margin:3px 0 0; color:var(--muted); font-size:11px; }
+    .section-body { padding:16px; }
+    .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    .toolbar input,.toolbar select,.quick-form input,.quick-form select,.modal-form input,.modal-form select { border:1px solid #d7dde5; border-radius:7px; background:#fff; padding:8px 9px; font-size:12px; }
+    .quick-form { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th { background:#f8fafc; color:#667085; text-transform:uppercase; font-size:10px; letter-spacing:.05em; border-bottom:1px solid var(--line); text-align:left; padding:10px; }
+    td { border-bottom:1px solid #edf0f3; padding:10px; }
+    tfoot td { background:#f8fafc; font-weight:800; border-top:2px solid #dfe4ea; }
+    .right { text-align:right; } .nowrap { white-space:nowrap; } .row-actions { display:flex; justify-content:flex-end; gap:5px; white-space:nowrap; } .row-actions .btn { padding:5px 7px; }
+    .badge { display:inline-block; border-radius:999px; padding:4px 8px; font-size:10px; font-weight:800; }
+    .badge.ntr { background:#edf2fa; } .badge.ggh { background:#e8f4f2; } .badge.pending { background:#fff7ed; color:#b45309; } .badge.logged { background:#ecfdf5; color:#047857; }
+    .project-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .project-card-head { color:#fff; padding:16px; display:flex; justify-content:space-between; }
+    .project-card-head h2 { margin:0; font-size:16px; }
+    .project-card-head p { margin:4px 0 0; opacity:.8; font-size:11px; }
+    .project-card-head.ntr { background:var(--ntr); } .project-card-head.ggh { background:var(--ggh); }
+    .metric-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+    .metric { background:#f8fafc; border-radius:7px; padding:11px; }
+    .metric small { display:block; color:#667085; font-size:10px; font-weight:800; text-transform:uppercase; }
+    .metric b { display:block; margin-top:5px; }
+    .chart { height:180px; display:flex; align-items:flex-end; gap:6px; border-bottom:1px solid #dfe4ea; padding:12px 8px 0; overflow-x:auto; }
+    .bar { min-width:28px; border-radius:5px 5px 0 0; background:var(--ntr); position:relative; }
+    .bar.ggh-bar { background:var(--ggh); }
+    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(105px,1fr)); gap:8px; }
+    .calendar-date { padding:10px; min-height:82px; }
+    .calendar-date.logged { border-color:#bbf7d0; } .calendar-date.missing { border-color:#fed7aa; }
+    .calendar-date-top { display:flex; justify-content:space-between; align-items:center; }
+    .calendar-date strong { display:block; margin-top:9px; font-size:12px; }
+    .mobile-bar { display:none; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:50; display:none; place-items:center; padding:16px; }
+    .modal-backdrop.open { display:grid; }
+    .modal { width:min(560px,100%); background:#fff; border-radius:10px; box-shadow:0 18px 50px rgba(15,23,42,.25); }
+    .modal-head { display:flex; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--line); }
+    .modal-head h2 { margin:0; font-size:15px; }
+    .modal-form { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; padding:16px; }
+    .modal-form label { display:grid; gap:5px; font-size:11px; font-weight:800; color:#475569; }
+    .modal-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:7px; padding-top:4px; }
+    .toast { position:fixed; right:18px; bottom:18px; background:#111827; color:#fff; border-radius:8px; padding:11px 14px; font-size:12px; z-index:60; display:none; }
+    .toast.show { display:block; }
+    @media(max-width:980px){ .shell{grid-template-columns:1fr}.sidebar{display:none}.mobile-bar{display:flex;height:52px;align-items:center;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:6px 12px;overflow-x:auto}.mobile-bar button{white-space:nowrap}.topbar{height:auto;min-height:74px}.grid-kpi{grid-template-columns:repeat(2,1fr)}.project-grid{grid-template-columns:1fr}.calendar-grid{grid-template-columns:repeat(2,minmax(135px,1fr));overflow-x:auto}.actions{max-width:60%} }
+    @media(max-width:620px){ .topbar{padding:12px 14px}.topbar p{display:none}.topbar h1{font-size:16px}.actions{max-width:48%}.btn{padding:7px}.grid-kpi{grid-template-columns:1fr}.project-grid{grid-template-columns:1fr}#content{padding:14px}.modal-form{grid-template-columns:1fr}.modal-actions{grid-column:1}.calendar-grid{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">DF</div><div><b>DynamicFix</b><small>Payment Dashboard</small></div></div>
+      <div class="nav-group">
+        <div class="nav-label">Main Modules</div>
+        <button class="nav-btn active" data-view="overview"><span class="nav-dot"></span>Overview</button>
+        <button class="nav-btn" data-view="ledger"><span class="nav-dot"></span>Payee & Vendor Ledger</button>
+        <button class="nav-btn" data-view="calendar"><span class="nav-dot"></span>Sequence Calendar</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">NTR Vidhya Seva Trust</div>
+        <button class="nav-btn" data-view="ntr-centre"><span class="nav-dot"></span>NTR Payment Centre</button>
+        <button class="nav-btn" data-view="ntr-daily"><span class="nav-dot"></span>NTR Daily Payments</button>
+        <button class="nav-btn" data-view="ntr-vendor"><span class="nav-dot"></span>NTR Vendor Payments</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">GGH Electrical Work</div>
+        <button class="nav-btn" data-view="ggh-centre"><span class="nav-dot"></span>GGH Payment Centre</button>
+        <button class="nav-btn" data-view="ggh-daily"><span class="nav-dot"></span>GGH Daily Payments</button>
+        <button class="nav-btn" data-view="ggh-vendor"><span class="nav-dot"></span>GGH Vendor Payments</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><h1 id="page-title">Executive Overview</h1><p id="page-subtitle">Combined summary across NTR and GGH</p></div>
+        <div class="actions">
+          <button class="btn" id="undo-btn">Undo</button><button class="btn" id="redo-btn">Redo</button>
+          <button class="btn" id="csv-btn">Export CSV</button><button class="btn" id="xls-btn">Export XLS</button>
+          <button class="btn" id="json-btn">Backup JSON</button>
+          <label class="btn" style="cursor:pointer">Restore JSON<input id="json-input" type="file" accept="application/json" hidden></label>
+          <button class="btn danger" id="reset-btn">Reset</button>
+        </div>
+      </header>
+      <nav class="mobile-bar">
+        <button class="btn" data-view="overview">Overview</button><button class="btn" data-view="ledger">Ledger</button><button class="btn" data-view="calendar">Calendar</button>
+        <button class="btn" data-view="ntr-centre">NTR</button><button class="btn" data-view="ggh-centre">GGH</button>
+      </nav>
+      <div id="content"></div>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modal-backdrop"><div class="modal"><div class="modal-head"><h2 id="modal-title">Add Record</h2><button class="btn" id="modal-close">Close</button></div><form class="modal-form" id="record-form"></form></div></div>
+  <div class="toast" id="toast"></div>
+<script>
+const STORAGE='dynamicfix_payment_dashboard_v4';
+const undo=[]; const redo=[]; let current='overview'; let editing=null;
+const uid=()=> 'id_'+Math.random().toString(36).slice(2)+Date.now().toString(36);
+const INR=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(n||0);
+const sum=(rows,key)=>rows.reduce((n,r)=>n+(Number(r[key])||0),0);
+const gghSenderUnit=1000;
+function gghSenderPayment(workers){return Math.floor((Number(workers)||0)/4)*gghSenderUnit;}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+function seed(){
+ const ntrHistory=[
+  ['2026-12-26','Subbarao','Worker wages','UPI','',2500],['2026-12-26','Ajay','Other expenses','', '',3085],['2026-12-25','Subbarao','Worker wages','UPI','',1900],['2026-12-25','Ajay','Other expenses','UPI','',5000],['2026-12-25','Ajay','Purchases','UPI','',6600],['2026-12-24','Subbarao','Worker wages','Cash','',3600],['2026-12-24','Ajay','Purchases','','',1000],['2026-12-23','Subbarao','Worker wages','UPI','',3600],['2026-12-23','Ajay','Purchases','Cash','',2300],['2026-12-23','Ajay','Purchases','','',19500],['2026-12-22','Subbarao','Worker wages','Cash','',500],['2026-12-22','Subbarao','Worker wages','Cash','',3600],['2026-12-22','Shiva','Rentals','','',6000],['2026-12-22','Ajay','Purchases','UPI','',4600],['2026-12-22','Ajay','Purchases','UPI','',930],['2026-12-20','Subbarao','Worker wages','Cash','',1800],['2026-12-20','subbarao','Purchases','','',1500],['2026-12-19','Subbarao','Worker wages','Cash','',2800],['2026-12-19','Ajay','Purchases','','',500],['2026-12-18','Subbarao','Worker wages','Cash','',3000],['2026-12-17','Subbarao','Worker wages','Cash','',2800],['2026-12-16','Subbarao','Worker wages','Cash','',2000]
+ ].map(r=>({id:uid(),date:r[0],payee:r[1],category:r[2],method:r[3],reference:r[4],amount:r[5],status:'Recorded'}));
+ const ntrDaily=[
+  ['2026-12-26','Kartik',1,1000,1,0,1000],['2026-12-26','Subbarao',3,2500,3,0,2500],['2026-12-25','Subbarao',2,1900,2,0,1900],['2026-12-24','Subbarao',4,3600,4,0,3600],['2026-12-23','Subbarao',4,3600,4,0,3600],['2026-12-22','Subbarao',4,3600,4,0,3600],['2026-12-20','Subbarao',3,2300,3,0,2300],['2026-12-19','Subbarao',3,2800,3,0,2800],['2026-12-18','Subbarao',3,3000,3,0,3000],['2026-12-17','Subbarao',3,2800,3,0,2800],['2026-12-16','Subbarao',2,2000,2,0,2000]
+ ].map(r=>({id:uid(),date:r[0],sender:r[1],workers:r[2],wages:r[3],workerDays:r[4],senderPayment:r[5],totalPayable:r[6]}));
+ const ntrVendor=[
+  ['2026-12-26','Ajay','Iron workers',3085,''],['2026-12-25','Ajay','Iron workers',5000,'[Method: UPI]'],['2026-12-25','Ajay','iron',6600,'[Method: UPI]'],['2026-12-24','Ajay','hammer,sannam,bresh,rent items, travelling charges',1000,''],['2026-12-23','Ajay','water proof',2300,'[Method: Cash]'],['2026-12-23','Ajay','IRON',19500,''],['2026-12-22','Shiva','Drilling machine',6000,''],['2026-12-22','Ajay','water proof RFX',4600,'[Method: UPI]'],['2026-12-22','Ajay','Plastic pipe',930,'[Method: UPI]'],['2026-12-20','subbarao','plambing',1500,''],['2026-12-19','Ajay','hammer, pipe fixing',500,'']
+ ].map(r=>({id:uid(),date:r[0],vendor:r[1],item:r[2],amount:r[3],reference:r[4]}));
+ const gghHistory=[
+  ['2026-12-22','Kartik','Worker wages','', '',13500],['2026-12-19','Ajay','Purchases','','',1500],['2026-12-15','Kartik','Worker wages','','',15000],['2026-12-07','Kartik','Worker wages','','',15000],['2026-12-07','Ajay','Other expenses','','',300],['2026-12-07','Ajay','Other expenses','','',4100],['2026-12-07','ravi','Rentals','','',1600]
+ ].map(r=>({id:uid(),date:r[0],payee:r[1],category:r[2],method:r[3],reference:r[4],amount:r[5],status:'Recorded'}));
+ const gghDaily=[
+  ['2026-12-19',3,3000,0,3000],['2026-12-18',2,2000,1000,3000],['2026-12-16',2,2000,0,2000],['2026-12-15',4,4000,1000,5000],['2026-12-12',2,2000,1000,3000],['2026-12-11',2,2000,0,2000],['2026-12-10',4,4000,1000,5000],['2026-12-08',3,3000,1000,4000],['2026-12-07',3,1500,0,1500],['2026-12-05',3,3000,1000,4000],['2026-12-03',3,3000,1000,4000],['2026-12-02',2,2000,0,2000],['2026-11-28',3,3000,1000,4000],['2026-11-27',2,2000,1000,3000],['2026-11-26',2,2000,0,2000],['2026-11-25',3,3000,1000,4000],['2026-11-24',2,2000,0,2000]
+ ];
+ const gghDailyRows=gghDaily.map(r=>{const senderPayment=gghSenderPayment(r[1]);return {id:uid(),date:r[0],sender:'Kartik',workers:r[1],wages:r[2],workerDays:r[1],senderPayment,totalPayable:r[2]+senderPayment};});
+ const gghVendor=[
+  ['2026-12-19','Ajay','tags',1500,''],['2026-12-07','Ajay',"Key's",300,''],['2026-12-07','Ajay','New stand',4100,''],['2026-12-07','ravi','stand',1600,'']
+ ].map(r=>({id:uid(),date:r[0],vendor:r[1],item:r[2],amount:r[3],reference:r[4]}));
+ return {ntr:{outstanding:[{id:uid(),payee:'Kartik',category:'Worker wages',item:'',cost:1000,paid:0,pending:1000}],history:ntrHistory,daily:ntrDaily,vendor:ntrVendor},ggh:{outstanding:[{id:uid(),payee:'Kartik',category:'Sender commission',item:'',cost:10000,paid:0,pending:10000}],history:gghHistory,daily:gghDailyRows,vendor:gghVendor}};
+}
+let data=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE))||seed()}catch{return seed()}})();
+data.ggh.daily.forEach(r=>{r.senderPayment=gghSenderPayment(r.workers);r.workerDays=Number(r.workers)||0;r.totalPayable=(Number(r.wages)||0)+r.senderPayment;});
+function save(){localStorage.setItem(STORAGE,JSON.stringify(data));}
+function snapshot(){undo.push(JSON.stringify(data));if(undo.length>30)undo.shift();redo.length=0;updateUndo();}
+function updateUndo(){document.querySelector('#undo-btn').disabled=!undo.length;document.querySelector('#redo-btn').disabled=!redo.length;}
+function undoAction(){if(!undo.length)return;redo.push(JSON.stringify(data));data=JSON.parse(undo.pop());save();render();}
+function redoAction(){if(!redo.length)return;undo.push(JSON.stringify(data));data=JSON.parse(redo.pop());save();render();}
+function toast(message){const el=document.querySelector('#toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200);}
+function setView(view){current=view;render();}
+function table(section,rows,project){
+ const n=section==='history'?`<th>Date</th><th>Payee</th><th>Category</th><th>Method</th><th class="right">Amount</th><th class="right">Actions</th>`:section==='daily'?`<th>Date</th><th>Sender</th><th class="right">Workers</th><th class="right">Wages</th><th class="right">Sender Payment</th><th class="right">Total</th><th class="right">Actions</th>`:`<th>Date</th><th>Vendor</th><th>Item</th><th class="right">Amount</th><th class="right">Actions</th>`;
+ const body=rows.map(r=>section==='history'?`<tr><td>${esc(r.date)}</td><td>${esc(r.payee)}</td><td>${esc(r.category)}</td><td>${esc(r.method||'-')}</td><td class="right">${INR(r.amount)}</td><td class="right"><div class="row-actions"><button class="btn" onclick="editRecord('${project}','${section}','${r.id}')">Edit</button><button class="btn danger" onclick="deleteRecord('${project}','${section}','${r.id}')">Delete</button></div></td></tr>`:section==='daily'?`<tr><td>${esc(r.date)}</td><td>${esc(r.sender)}</td><td class="right">${r.workers}</td><td class="right">${INR(r.wages)}</td><td class="right">${INR(r.senderPayment)}</td><td class="right">${INR(r.totalPayable)}</td><td class="right"><div class="row-actions"><button class="btn" onclick="editRecord('${project}','${section}','${r.id}')">Edit</button><button class="btn danger" onclick="deleteRecord('${project}','${section}','${r.id}')">Delete</button></div></td></tr>`:`<tr><td>${esc(r.date)}</td><td>${esc(r.vendor)}</td><td>${esc(r.item)}</td><td class="right">${INR(r.amount)}</td><td class="right"><div class="row-actions"><button class="btn" onclick="editRecord('${project}','${section}','${r.id}')">Edit</button><button class="btn danger" onclick="deleteRecord('${project}','${section}','${r.id}')">Delete</button></div></td></tr>`).join('');
+ return `<div class="table-wrap"><table><thead><tr>${n}</tr></thead><tbody>${body||'<tr><td colspan="7">No records</td></tr>'}</tbody></table></div>`;
+}
+function overview(){
+ const nPaid=sum(data.ntr.history,'amount'),gPaid=sum(data.ggh.history,'amount'),nPending=sum(data.ntr.outstanding,'pending'),gPending=sum(data.ggh.outstanding,'pending'),nDays=sum(data.ntr.daily,'workerDays'),gDays=sum(data.ggh.daily,'workerDays'),nVendor=sum(data.ntr.vendor,'amount'),gVendor=sum(data.ggh.vendor,'amount');
+ const dates=[...new Set([...data.ntr.history,...data.ggh.history].map(r=>r.date))].sort().slice(-10);
+ const totals=dates.map(d=>[...data.ntr.history,...data.ggh.history].filter(r=>r.date===d).reduce((n,r)=>n+(Number(r.amount)||0),0));
+ const max=Math.max(1,...totals);
+ return `<div class="grid-kpi"><div class="card kpi"><div class="kpi-label">Total Paid</div><div class="kpi-value">${INR(nPaid+gPaid)}</div><div class="kpi-meta"><span class="ntr">NTR ${INR(nPaid)}</span><span class="ggh">GGH ${INR(gPaid)}</span></div></div><div class="card kpi"><div class="kpi-label">Pending Dues</div><div class="kpi-value amber">${INR(nPending+gPending)}</div><div class="kpi-meta"><span class="ntr">NTR ${INR(nPending)}</span><span class="ggh">GGH ${INR(gPending)}</span></div></div><div class="card kpi"><div class="kpi-label">Worker-Days</div><div class="kpi-value">${nDays+gDays}</div><div class="kpi-meta"><span class="ntr">NTR ${nDays}</span><span class="ggh">GGH ${gDays}</span></div></div><div class="card kpi"><div class="kpi-label">Vendor Spend</div><div class="kpi-value">${INR(nVendor+gVendor)}</div><div class="kpi-meta"><span class="ntr">NTR ${INR(nVendor)}</span><span class="ggh">GGH ${INR(gVendor)}</span></div></div></div>
+ <section class="card section"><div class="section-head"><div><h2>Daily Spend Trend</h2><p>Combined payment history</p></div></div><div class="section-body"><div class="chart">${totals.map((v,i)=>`<div class="bar ggh-bar" style="height:${Math.max(8,140*v/max)}px" title="${esc(dates[i])}: ${INR(v)}"></div>`).join('')}</div></div></section>
+ <section class="project-grid section"><div class="card"><div class="project-card-head ntr"><div><h2>NTR Vidhya Seva Trust</h2><p>Navy Blue Ledger</p></div><span class="badge" style="background:rgba(255,255,255,.15);color:white">${data.ntr.history.length+data.ntr.daily.length+data.ntr.vendor.length} Records</span></div><div class="section-body"><div class="metric-grid"><div class="metric"><small>Paid</small><b>${INR(nPaid)}</b></div><div class="metric"><small>Pending</small><b class="amber">${INR(nPending)}</b></div><div class="metric"><small>Worker-Days</small><b>${nDays}</b></div><div class="metric"><small>Vendor Spend</small><b>${INR(nVendor)}</b></div></div><div class="toolbar" style="margin-top:12px"><button class="btn ntr" onclick="setView('ntr-centre')">Open NTR Module</button><button class="btn" onclick="setView('ntr-daily')">Daily</button><button class="btn" onclick="setView('ntr-vendor')">Vendor</button></div></div></div>
+ <div class="card"><div class="project-card-head ggh"><div><h2>GGH Electrical Work</h2><p>Teal Ledger</p></div><span class="badge" style="background:rgba(255,255,255,.15);color:white">${data.ggh.history.length+data.ggh.daily.length+data.ggh.vendor.length} Records</span></div><div class="section-body"><div class="metric-grid"><div class="metric"><small>Paid</small><b>${INR(gPaid)}</b></div><div class="metric"><small>Pending</small><b class="amber">${INR(gPending)}</b></div><div class="metric"><small>Worker-Days</small><b>${gDays}</b></div><div class="metric"><small>Vendor Spend</small><b>${INR(gVendor)}</b></div></div><div class="toolbar" style="margin-top:12px"><button class="btn ggh" onclick="setView('ggh-centre')">Open GGH Module</button><button class="btn" onclick="setView('ggh-daily')">Daily</button><button class="btn" onclick="setView('ggh-vendor')">Vendor</button></div></div></div></section>`;
+}
+function ledger(){
+ const names=new Map();
+ ['ntr','ggh'].forEach(p=>['history','daily','vendor','outstanding'].forEach(s=>data[p][s].forEach(r=>{const name=r.payee||r.sender||r.vendor||r.payee;if(name)names.set(name.toLowerCase().trim(),name)})));
+ const rows=[...names].map(([key,label])=>{let billed=0,paid=0,pending=0;['ntr','ggh'].forEach(p=>{billed+=data[p].vendor.filter(r=>(r.vendor||'').toLowerCase().trim()==key).reduce((n,r)=>n+(Number(r.amount)||0),0);billed+=data[p].daily.filter(r=>(r.sender||'').toLowerCase().trim()==key).reduce((n,r)=>n+(Number(r.totalPayable)||0),0);paid+=data[p].history.filter(r=>(r.payee||'').toLowerCase().trim()==key).reduce((n,r)=>n+(Number(r.amount)||0),0);pending+=data[p].outstanding.filter(r=>(r.payee||'').toLowerCase().trim()==key).reduce((n,r)=>n+(Number(r.pending)||0),0)});return{label,billed,paid,pending}}).sort((a,b)=>b.pending-a.pending);
+ return `<section class="card section"><div class="section-head"><div><h2>Payee & Vendor Balances</h2><p>Combined across NTR and GGH</p></div></div><div class="section-body"><div class="table-wrap"><table><thead><tr><th>Payee / Vendor</th><th class="right">Billed / Wages</th><th class="right">Paid</th><th class="right">Pending</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.label)}</b></td><td class="right">${INR(r.billed)}</td><td class="right ggh">${INR(r.paid)}</td><td class="right amber">${INR(r.pending)}</td></tr>`).join('')}</tbody></table></div></div></section>`;
+}
+function calendar(){
+ const start=new Date('2026-11-24T00:00:00'),end=new Date('2027-01-26T00:00:00'),dates=[];for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1))dates.push(d.toISOString().slice(0,10));
+ const logged={ntr:new Set([...data.ntr.history,...data.ntr.daily,...data.ntr.vendor].map(r=>r.date)),ggh:new Set([...data.ggh.history,...data.ggh.daily,...data.ggh.vendor].map(r=>r.date))};
+ return `<section class="card section"><div class="section-head"><div><h2>Sequence Calendar</h2><p>Nov 24, 2026 to Jan 26, 2027</p></div></div><div class="section-body"><div class="calendar-grid">${dates.map((d,i)=>{const p=i%2?'ggh':'ntr';const is=logged[p].has(d);return `<div class="card calendar-date ${is?'logged':'missing'}"><div class="calendar-date-top"><span class="badge ${p}">${p.toUpperCase()}</span><span class="badge ${is?'logged':'pending'}">${is?'Logged':'Missing'}</span></div><strong>${d}</strong><button class="btn" style="margin-top:8px;width:100%" onclick="openModal('${p}','daily','${d}')">Log Date</button></div>`}).join('')}</div></div></section>`;
+}
+function projectView(project,section){
+ const theme=project==='ntr'?['NTR Vidhya Seva Trust','ntr']:['GGH Electrical Work','ggh'];
+ if(section==='centre'){
+  const paid=sum(data[project].history,'amount'),pending=sum(data[project].outstanding,'pending'),daily=sum(data[project].daily,'totalPayable'),vendor=sum(data[project].vendor,'amount');
+  return `<section class="card section"><div class="project-card-head ${theme[1]}"><div><h2>${theme[0]} - Payment Centre</h2><p>Outstanding dues and payment history</p></div></div><div class="section-body"><div class="metric-grid"><div class="metric"><small>Paid</small><b>${INR(paid)}</b></div><div class="metric"><small>Pending</small><b class="amber">${INR(pending)}</b></div><div class="metric"><small>Daily Payable</small><b>${INR(daily)}</b></div><div class="metric"><small>Vendor Spend</small><b>${INR(vendor)}</b></div></div><div class="toolbar" style="margin-top:14px"><button class="btn ${theme[1]}" onclick="setView('${project}-daily')">Daily Payments</button><button class="btn ${theme[1]}" onclick="setView('${project}-vendor')">Vendor Payments</button><button class="btn" onclick="openModal('${project}','history')">Add Payment</button><button class="btn" onclick="openModal('${project}','outstanding')">Add Outstanding</button></div></div></section>
+ <section class="card section"><div class="section-head"><div><h2>Outstanding Payments</h2></div></div><div class="section-body"><div class="table-wrap"><table><thead><tr><th>Payee</th><th>Category</th><th>Item</th><th class="right">Cost</th><th class="right">Paid</th><th class="right">Pending</th><th class="right">Actions</th></tr></thead><tbody>${data[project].outstanding.map(r=>`<tr><td>${esc(r.payee)}</td><td>${esc(r.category)}</td><td>${esc(r.item||'-')}</td><td class="right">${INR(r.cost)}</td><td class="right">${INR(r.paid)}</td><td class="right amber">${INR(r.pending)}</td><td class="right"><div class="row-actions"><button class="btn" onclick="editRecord('${project}','outstanding','${r.id}')">Edit</button><button class="btn danger" onclick="deleteRecord('${project}','outstanding','${r.id}')">Delete</button></div></td></tr>`).join('')}</tbody></table></div></div></section>
+ <section class="card section"><div class="section-head"><div><h2>Payment History</h2></div></div><div class="section-body">${table('history',data[project].history,project)}</div></section>`;
+ }
+ const title=section==='daily'?'Daily Payments':'Vendor Payments';
+ return `<section class="card section"><div class="section-head"><div><h2>${theme[0]} - ${title}</h2><p>${section==='daily'?'Worker and sender wage entries':'Materials, rentals and vendor bills'}</p></div><button class="btn ${theme[1]}" onclick="openModal('${project}','${section}')">Add ${section==='daily'?'Daily Entry':'Vendor Bill'}</button></div><div class="section-body"><div class="quick-form"><span style="font-size:12px;font-weight:800;color:${project==='ntr'?'var(--ntr)':'var(--ggh)'}">Quick Add</span><input id="quick-date" type="date" value="2026-12-27">${section==='daily'?`<input id="quick-sender" value="${project==='ntr'?'Subbarao':'Kartik'}"><input id="quick-workers" type="number" placeholder="Workers" ${project==='ggh'?"oninput=\"document.getElementById('quick-sender-payment').value=gghSenderPayment(this.value)\"":""}><input id="quick-wages" type="number" placeholder="Wages">${project==='ggh'?'<input id="quick-sender-payment" type="number" placeholder="Sender ₹" value="0" readonly title="Automatically calculated: 1 payment of ₹1,000 per 4 workers">':'<input id="quick-sender-payment" type="number" placeholder="Sender ₹" value="0">'}<button class="btn ${theme[1]}" onclick="quickAdd('${project}','daily')">Add</button>`:`<input id="quick-vendor" value="Ajay"><input id="quick-item" placeholder="Item"><input id="quick-amount" type="number" placeholder="Amount"><button class="btn ${theme[1]}" onclick="quickAdd('${project}','vendor')">Add</button>`}</div></div></section><section class="card section"><div class="section-head"><div><h2>${title} Records</h2></div></div><div class="section-body">${table(section,data[project][section],project)}</div></section>`;
+}
+function render(){
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===current));
+ const title=document.querySelector('#page-title'),sub=document.querySelector('#page-subtitle'),content=document.querySelector('#content');
+ if(current==='overview'){title.textContent='Executive Overview';sub.textContent='Combined summary across NTR and GGH';content.innerHTML=overview();}
+ else if(current==='ledger'){title.textContent='Payee & Vendor Ledger';sub.textContent='Aggregated balances across both projects';content.innerHTML=ledger();}
+ else if(current==='calendar'){title.textContent='Sequence Calendar';sub.textContent='Missing-date tracker and one-click logging';content.innerHTML=calendar();}
+ else{const [project,section]=current.split('-');title.textContent=section==='centre'?`${project.toUpperCase()} Payment Centre`:section==='daily'?`${project.toUpperCase()} Daily Payments`:`${project.toUpperCase()} Vendor Payments`;sub.textContent=project==='ntr'?'NTR Vidhya Seva Trust module':'GGH Electrical Work module';content.innerHTML=projectView(project,section);}
+ updateUndo();
+}
+function quickAdd(project,section){snapshot();const date=document.querySelector('#quick-date').value||'2026-12-27';if(section==='daily'){const wages=Number(document.querySelector('#quick-wages').value)||0,workers=Number(document.querySelector('#quick-workers').value)||0,senderPayment=project==='ggh'?gghSenderPayment(workers):(Number(document.querySelector('#quick-sender-payment')?.value)||0),dataRow={id:uid(),date,sender:document.querySelector('#quick-sender').value.trim(),workers,wages,workerDays:workers,senderPayment,totalPayable:wages+senderPayment};data[project].daily.unshift(dataRow)}else{const amount=Number(document.querySelector('#quick-amount').value)||0,dataRow={id:uid(),date,vendor:document.querySelector('#quick-vendor').value.trim(),item:document.querySelector('#quick-item').value.trim(),amount,reference:''};data[project].vendor.unshift(dataRow)}save();toast('Record added');render();}
+function openModal(project,section,date){editing={project,section,id:null};const form=document.querySelector('#record-form');document.querySelector('#modal-title').textContent=`Add ${section==='daily'?'Daily Entry':section==='vendor'?'Vendor Bill':'Payment'}`;if(section==='daily')form.innerHTML=`<label>Date<input name="date" type="date" value="${date||'2026-12-27'}" required></label><label>Sender<input name="sender" value="${project==='ntr'?'Subbarao':'Kartik'}" required></label><label>Workers<input name="workers" type="number" min="0" required></label><label>Wages<input name="wages" type="number" min="0" required></label><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;else if(section==='vendor')form.innerHTML=`<label>Date<input name="date" type="date" value="${date||'2026-12-27'}" required></label><label>Vendor<input name="vendor" value="Ajay" required></label><label style="grid-column:1/-1">Item / Description<input name="item" required></label><label>Amount<input name="amount" type="number" min="0" required></label><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;else form.innerHTML=`<label>Date<input name="date" type="date" value="2026-12-27" required></label><label>Payee<input name="payee" required></label><label>Category<select name="category"><option>Worker wages</option><option>Purchases</option><option>Rentals</option><option>Other expenses</option><option>Sender commission</option></select></label><label>Method<select name="method"><option>UPI</option><option>Cash</option><option value="">Unspecified</option></select></label><label>Amount<input name="amount" type="number" min="0" required></label><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;document.querySelector('#modal-backdrop').classList.add('open');}
+function closeModal(){document.querySelector('#modal-backdrop').classList.remove('open');}
+function openModal(project,section,date){
+ editing={project,section,id:null};
+ const form=document.querySelector('#record-form');
+ document.querySelector('#modal-title').textContent=`Add ${section==='daily'?'Daily Entry':section==='vendor'?'Vendor Bill':section==='outstanding'?'Outstanding Payment':'Payment'}`;
+ if(section==='daily'){
+  form.innerHTML=`<label>Date<input name="date" type="date" value="${date||'2026-12-27'}" required></label><label>Sender<input name="sender" value="${project==='ntr'?'Subbarao':'Kartik'}" required></label><label>Workers<input name="workers" type="number" min="0" required ${project==='ggh'?"oninput=\"document.querySelector('[name=senderPaymentPreview]').textContent='Sender payment: ₹'+gghSenderPayment(this.value).toLocaleString('en-IN')\"":""}></label><label>Wages<input name="wages" type="number" min="0" required></label>${project==='ggh'?'<p name="senderPaymentPreview" style="grid-column:1/-1;margin:0;color:#667085;font-size:11px">Sender payment is automatic: ₹1,000 for every complete 4 workers.</p>':'<label>Sender Payment<input name="senderPayment" type="number" min="0" value="0"></label>'}<div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;
+ }else if(section==='vendor'){
+  form.innerHTML=`<label>Date<input name="date" type="date" value="${date||'2026-12-27'}" required></label><label>Vendor<input name="vendor" value="Ajay" required></label><label style="grid-column:1/-1">Item / Description<input name="item" required></label><label>Amount<input name="amount" type="number" min="0" required></label><label>Reference<input name="reference" value=""></label><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;
+ }else if(section==='outstanding'){
+  form.innerHTML=`<label>Payee<input name="payee" required></label><label>Category<select name="category"><option>Worker wages</option><option>Purchases</option><option>Rentals</option><option>Other expenses</option><option>Sender commission</option></select></label><label style="grid-column:1/-1">Item<input name="item"></label><label>Cost<input name="cost" type="number" min="0" required></label><label>Paid<input name="paid" type="number" min="0" value="0"></label><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;
+ }else{
+  form.innerHTML=`<label>Date<input name="date" type="date" value="2026-12-27" required></label><label>Payee<input name="payee" required></label><label>Category<select name="category"><option>Worker wages</option><option>Purchases</option><option>Rentals</option><option>Other expenses</option><option>Sender commission</option></select></label><label>Method<select name="method"><option>UPI</option><option>Cash</option><option value="">Unspecified</option></select></label><label style="grid-column:1/-1">Reference<input name="reference" value=""></label><label>Amount<input name="amount" type="number" min="0" required></label><div class="modal-actions"><button type="button" class="btn" onclick="closeModal()">Cancel</button><button class="btn ${project}" type="submit">Save</button></div>`;
+ }
+ document.querySelector('#modal-backdrop').classList.add('open');
+}
+function editRecord(project,section,id){
+ openModal(project,section);
+ editing.id=id;
+ const record=data[project][section].find(r=>r.id===id);
+ if(!record)return;
+ document.querySelector('#modal-title').textContent=`Edit ${section==='daily'?'Daily Entry':section==='vendor'?'Vendor Bill':'Payment'}`;
+ const form=document.querySelector('#record-form');
+ Object.keys(record).forEach(key=>{const input=form.elements[key];if(input&&key!=='id')input.value=record[key]??'';});
+}
+function deleteRecord(project,section,id){
+ const record=data[project][section].find(r=>r.id===id);
+ if(!record)return;
+ if(!confirm('Delete this record? You can undo the change afterwards.'))return;
+ snapshot();
+ data[project][section]=data[project][section].filter(r=>r.id!==id);
+ save();toast('Record deleted','info');render();
+}
+document.querySelector('#record-form').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target),{project,section,id}=editing;snapshot();if(section==='daily'){const workers=Number(fd.get('workers'))||0,wages=Number(fd.get('wages'))||0,senderPayment=project==='ggh'?gghSenderPayment(workers):(Number(fd.get('senderPayment'))||0);const record={id:id||uid(),date:fd.get('date'),sender:fd.get('sender').trim(),workers,wages,workerDays:workers,senderPayment,totalPayable:wages+senderPayment};if(id){const idx=data[project].daily.findIndex(r=>r.id===id);if(idx!==-1)data[project].daily[idx]=record}else data[project].daily.unshift(record)}else if(section==='vendor'){const record={id:id||uid(),date:fd.get('date'),vendor:fd.get('vendor').trim(),item:fd.get('item').trim(),amount:Number(fd.get('amount'))||0,reference:fd.get('reference')||''};if(id){const idx=data[project].vendor.findIndex(r=>r.id===id);if(idx!==-1)data[project].vendor[idx]=record}else data[project].vendor.unshift(record)}else if(section==='history'){const record={id:id||uid(),date:fd.get('date'),payee:fd.get('payee').trim(),category:fd.get('category'),method:fd.get('method'),reference:fd.get('reference')||'',amount:Number(fd.get('amount'))||0,status:'Recorded'};if(id){const idx=data[project].history.findIndex(r=>r.id===id);if(idx!==-1)data[project].history[idx]=record}else data[project].history.unshift(record)}else if(section==='outstanding'){const cost=Number(fd.get('cost'))||0,paid=Number(fd.get('paid'))||0,pending=cost-paid;const record={id:id||uid(),payee:fd.get('payee').trim(),category:fd.get('category'),item:fd.get('item')||'',cost,paid,pending};if(id){const idx=data[project].outstanding.findIndex(r=>r.id===id);if(idx!==-1)data[project].outstanding[idx]=record}else data[project].outstanding.unshift(record)}save();closeModal();toast(id?'Record updated':'Record saved');render();});
+document.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>setView(el.dataset.view)));document.querySelector('#modal-close').addEventListener('click',closeModal);document.querySelector('#undo-btn').addEventListener('click',undoAction);document.querySelector('#redo-btn').addEventListener('click',redoAction);
+function download(content,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+document.querySelector('#csv-btn').addEventListener('click',()=>{let rows=['Type,Date,Project,Name,Category,Amount'];['ntr','ggh'].forEach(p=>{data[p].history.forEach(r=>rows.push(['History',r.date,p,r.payee,r.category,r.amount].join(',')));data[p].daily.forEach(r=>rows.push(['Daily',r.date,p,r.sender,'Wages',r.totalPayable].join(',')));data[p].vendor.forEach(r=>rows.push(['Vendor',r.date,p,r.vendor,r.item,r.amount].join(','))) });download(rows.join('\n'),'payment-dashboard.csv','text/csv');toast('CSV exported')});
+document.querySelector('#xls-btn').addEventListener('click',()=>{let html='<table><tr><th>Project</th><th>Type</th><th>Date</th><th>Name</th><th>Amount</th></tr>';['ntr','ggh'].forEach(p=>{data[p].history.forEach(r=>html+=`<tr><td>${p}</td><td>History</td><td>${r.date}</td><td>${esc(r.payee)}</td><td>${r.amount}</td></tr>`);data[p].daily.forEach(r=>html+=`<tr><td>${p}</td><td>Daily</td><td>${r.date}</td><td>${esc(r.sender)}</td><td>${r.totalPayable}</td></tr>`);data[p].vendor.forEach(r=>html+=`<tr><td>${p}</td><td>Vendor</td><td>${r.date}</td><td>${esc(r.vendor)}</td><td>${r.amount}</td></tr>`)});download(html+'</table>','payment-dashboard.xls','application/vnd.ms-excel');toast('Excel workbook exported')});
+document.querySelector('#json-btn').addEventListener('click',()=>download(JSON.stringify(data,null,2),'payment-dashboard-backup.json','application/json'));document.querySelector('#json-input').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const parsed=JSON.parse(reader.result);if(!parsed.ntr||!parsed.ggh)throw Error();snapshot();data=parsed;save();render();toast('Backup restored')}catch{toast('Invalid backup JSON')}};reader.readAsText(file)});document.querySelector('#reset-btn').addEventListener('click',()=>{if(confirm('Reset all data to seed records?')){snapshot();data=seed();save();render();toast('Dashboard reset')}});
+render();
+</script>
+</body>
+</html>
