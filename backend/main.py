@@ -112,6 +112,21 @@ def seed_data() -> Dict[str, Any]:
         sender_payment = (r[1] // 4) * 1000
         ggh_daily_rows.append({"id": uid("daily_"), "date": r[0], "sender": "Kartik", "workers": r[1], "wages": r[2], "workerDays": r[1], "senderPayment": sender_payment, "totalPayable": r[2] + sender_payment})
 
+    ntr_slab = [
+        ["2026-12-29", "Slab contract labour", 13000, "", "Slab Labour"],
+        ["2026-12-29", "Steel / Iron material", 26100, "6 MM: 175 bars; 8 MM: 280 bars", "Steel"],
+        ["2026-12-29", "Steel cutting and bending charges", 8040, "", "Steel Work"],
+        ["2026-12-29", "Cement (50 bags)", 11750, "Maha PPC", "Cement"],
+        ["2026-12-29", "Bay chips", 7000, "", "Purchases"],
+        ["2026-12-29", "Sand", 5600, "", "Purchases"],
+        ["2026-12-29", "Food expenses", 1500, "", "Other Expenses"],
+        ["2026-12-29", "Rent charges", 500, "", "Rentals"],
+        ["2026-12-29", "Tea and cool drinks", 290, "", "Other Expenses"],
+        ["2026-12-29", "Waterproofing charges", 1200, "", "Purchases"],
+        ["2026-12-29", "Mason (Mesthri) labour", 2400, "", "Labour"],
+    ]
+    ntr_slab_rows = [{"id": uid("slab_"), "date": r[0], "item": r[1], "amount": r[2], "reference": r[3], "category": r[4]} for r in ntr_slab]
+
     ggh_vendor = [
         ["2026-12-19", "Ajay", "tags", 1500, ""], ["2026-12-07", "Ajay", "Key's", 300, ""],
         ["2026-12-07", "Ajay", "New stand", 4100, ""], ["2026-12-07", "ravi", "stand", 1600, ""],
@@ -119,7 +134,7 @@ def seed_data() -> Dict[str, Any]:
     ggh_vendor_rows = [{"id": uid("vendor_"), "date": r[0], "vendor": r[1], "item": r[2], "amount": r[3], "reference": r[4]} for r in ggh_vendor]
 
     return {
-        "ntr": {"outstanding": [{"id": uid("out_"), "payee": "Kartik", "category": "Worker wages", "item": "", "cost": 1000, "paid": 0, "pending": 1000}], "history": ntr_history_rows, "daily": ntr_daily_rows, "vendor": ntr_vendor_rows},
+        "ntr": {"outstanding": [{"id": uid("out_"), "payee": "Kartik", "category": "Worker wages", "item": "", "cost": 1000, "paid": 0, "pending": 1000}], "history": ntr_history_rows, "daily": ntr_daily_rows, "vendor": ntr_vendor_rows, "slab": ntr_slab_rows},
         "ggh": {"outstanding": [{"id": uid("out_"), "payee": "Kartik", "category": "Sender commission", "item": "", "cost": 10000, "paid": 0, "pending": 10000}], "history": ggh_history_rows, "daily": ggh_daily_rows, "vendor": ggh_vendor_rows},
     }
 
@@ -129,7 +144,11 @@ def load_data() -> Dict[str, Any]:
         data = seed_data()
         save_data(data)
         return data
-    return DATA_FILE.read_text(encoding="utf-8") and __import__("json").loads(DATA_FILE.read_text(encoding="utf-8"))
+    data = __import__("json").loads(DATA_FILE.read_text(encoding="utf-8"))
+    if "slab" not in data.get("ntr", {}):
+        data["ntr"]["slab"] = seed_data()["ntr"]["slab"]
+        save_data(data)
+    return data
 
 
 def save_data(data: Dict[str, Any]) -> None:
@@ -207,6 +226,8 @@ def report_csv():
             writer.writerow(["Daily", row.get("date", ""), project, row.get("sender", ""), f"Workers: {row.get('workers', 0)}", row.get("totalPayable", 0), "Recorded"])
         for row in data[project]["vendor"]:
             writer.writerow(["Vendor", row.get("date", ""), project, row.get("vendor", ""), row.get("item", ""), row.get("amount", 0), "Recorded"])
+        for row in data[project].get("slab", []):
+            writer.writerow(["Slab", row.get("date", ""), project, "", row.get("item", ""), row.get("amount", 0), row.get("category", "Slab")])
     content = "\ufeff" + buffer.getvalue()
     return Response(content=content, media_type="text/csv; charset=utf-8", headers={"Content-Disposition": "attachment; filename=dynamicfix-report.csv"})
 
@@ -224,6 +245,8 @@ def report_xls():
             rows.append([project, "Daily", row.get("date", ""), row.get("sender", ""), f"Workers: {row.get('workers', 0)}", row.get("totalPayable", 0), "Recorded"])
         for row in data[project]["vendor"]:
             rows.append([project, "Vendor", row.get("date", ""), row.get("vendor", ""), row.get("item", ""), row.get("amount", 0), "Recorded"])
+        for row in data[project].get("slab", []):
+            rows.append([project, "Slab", row.get("date", ""), "", row.get("item", ""), row.get("amount", 0), row.get("category", "Slab")])
     buffer = io.StringIO()
     buffer.write("<table>")
     for row in rows:
@@ -252,7 +275,7 @@ def restore_data(payload: Dict[str, Any]):
 
 
 @app.post("/api/{project}/{section}")
-def create_record(project: Literal["ntr", "ggh"], section: Literal["history", "daily", "vendor", "outstanding"], payload: Dict[str, Any]):
+def create_record(project: Literal["ntr", "ggh"], section: Literal["history", "daily", "vendor", "outstanding", "slab"], payload: Dict[str, Any]):
     data = load_data()
     record = deepcopy(payload)
     record["id"] = uid(f"{section}_")
@@ -264,7 +287,7 @@ def create_record(project: Literal["ntr", "ggh"], section: Literal["history", "d
 
 
 @app.put("/api/{project}/{section}/{record_id}")
-def update_record(project: Literal["ntr", "ggh"], section: Literal["history", "daily", "vendor", "outstanding"], record_id: str, payload: Dict[str, Any]):
+def update_record(project: Literal["ntr", "ggh"], section: Literal["history", "daily", "vendor", "outstanding", "slab"], record_id: str, payload: Dict[str, Any]):
     data = load_data()
     rows = data[project][section]
     for index, record in enumerate(rows):
@@ -280,7 +303,7 @@ def update_record(project: Literal["ntr", "ggh"], section: Literal["history", "d
 
 
 @app.delete("/api/{project}/{section}/{record_id}")
-def delete_record(project: Literal["ntr", "ggh"], section: Literal["history", "daily", "vendor", "outstanding"], record_id: str):
+def delete_record(project: Literal["ntr", "ggh"], section: Literal["history", "daily", "vendor", "outstanding", "slab"], record_id: str):
     data = load_data()
     rows = data[project][section]
     filtered = [record for record in rows if record.get("id") != record_id]
@@ -300,7 +323,7 @@ def normalize(project: str, section: str, record: Dict[str, Any]) -> None:
         record.update({"workers": workers, "workerDays": workers, "wages": wages, "senderPayment": sender_payment, "totalPayable": wages + sender_payment})
     elif section == "history":
         record.update({"amount": float(record.get("amount") or 0), "status": record.get("status") or "Recorded"})
-    elif section == "vendor":
+    elif section in ("vendor", "slab"):
         record["amount"] = float(record.get("amount") or 0)
     elif section == "outstanding":
         cost = float(record.get("cost") or 0)

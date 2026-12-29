@@ -14,6 +14,7 @@ import SettingsPage,{applyPreferences} from './pages/SettingsPage.js';
 import SearchPage from './pages/SearchPage.js';
 import AuditLogPage from './pages/AuditLogPage.js';
 import DirectoryPage from './pages/DirectoryPage.js';
+import SlabPage from './pages/SlabPage.js';
 import WorkflowPage from './pages/WorkflowPage.js';
 import ApprovalsPage from './pages/ApprovalsPage.js';
 import {getData,resetData} from './api.js';
@@ -37,6 +38,7 @@ function App(){
  else if(route==='\/search'){title='Global Search';subtitle='Find records across every module';page=html`<${SearchPage} data=${data} navigate=${navigate} />`}
  else if(route==='\/audit'){title='Audit Log';subtitle='System actions and record changes';page=html`<${AuditLogPage} />`}
  else if(route==='\/directory'){title='People & Vendor Directory';subtitle='Contacts, roles and balances';page=html`<${DirectoryPage} data=${data} navigate=${navigate} />`}
+ else if(route==='\/ntr/slab'){title='NTR Slab Construction';subtitle='Detailed slab expense statement';page=html`<${SlabPage} data=${data} reload=${reload} />`}
  else if(route==='\/workflow'){title='Workflow Board';subtitle='Tasks, assignments and completion tracking';page=html`<${WorkflowPage} />`}
  else if(route==='\/approvals'){title='Payment Approvals';subtitle='Approve, reject and review financial entries';page=html`<${ApprovalsPage} data=${data} navigate=${navigate} />`}
  else if(route.startsWith('/ntr/')||route.startsWith('/ggh/')){const [,project,section]=route.split('/');const projectName=project==='ntr'?'NTR Vidhya Seva Trust':'GGH Electrical Work';if(section==='centre'){title=projectName+' - Payment Centre';subtitle='Outstanding dues and payment history';page=html`<${PaymentCentrePage} project=${project} data=${data} reload=${reload} navigate=${navigate} />`}else if(section==='daily'){title=projectName+' - Daily Payments';subtitle='Worker and sender wage entries';page=html`<${DailyPage} project=${project} data=${data} reload=${reload} />`}else if(section==='vendor'){title=projectName+' - Vendor Payments';subtitle='Materials, rentals and expenses';page=html`<${VendorPage} project=${project} data=${data} reload=${reload} />`}}
