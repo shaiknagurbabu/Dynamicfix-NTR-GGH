@@ -52,6 +52,7 @@ def seed_data() -> Dict[str, Any]:
     ]
 
     ntr_daily = [
+        ["2026-12-29", "slab", 1, 13000], ["2026-12-29", "Venkat", 2, 2400],
         ["2026-12-26", "Kartik", 1, 1000], ["2026-12-26", "Subbarao", 3, 2500],
         ["2026-12-25", "Subbarao", 2, 1900], ["2026-12-24", "Subbarao", 4, 3600],
         ["2026-12-23", "Subbarao", 4, 3600], ["2026-12-22", "Subbarao", 4, 3600],
@@ -65,6 +66,14 @@ def seed_data() -> Dict[str, Any]:
     ]
 
     ntr_vendor = [
+        ["2026-12-29", "Ajay", "rumm", 500, "[Method: UPI]"],
+        ["2026-12-29", "Ajay", "food,cooldrinks,tea", 1790, "[Method: UPI]"],
+        ["2026-12-28", "Ajay", "tad", 160, "[Method: Cash]"],
+        ["2026-12-28", "Ajay", "water proof", 1200, "[Method: UPI]"],
+        ["2026-12-28", "Ajay", "Rent 750,  Ashok Leyland 800, other 200, mestri 500", 2250, "[Method: UPI]"],
+        ["2026-12-28", "Ajay", "sand", 5600, "[Method: UPI]"],
+        ["2026-12-28", "Ajay", "Babe chipes", 7000, "[Method: UPI]"],
+        ["2026-12-27", "Ajay", "Cement (Maha PPC)", 25500, ""],
         ["2026-12-26", "Ajay", "Iron workers", 3085, ""],
         ["2026-12-25", "Ajay", "Iron workers", 5000, "[Method: UPI]"],
         ["2026-12-25", "Ajay", "iron", 6600, "[Method: UPI]"],
