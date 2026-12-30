@@ -17,6 +17,7 @@ import DirectoryPage from './pages/DirectoryPage.js';
 import SlabPage from './pages/SlabPage.js';
 import WorkflowPage from './pages/WorkflowPage.js';
 import ApprovalsPage from './pages/ApprovalsPage.js';
+import PaymentSchedulePage from './pages/PaymentSchedulePage.js';
 import {getData,resetData} from './api.js';
 const html=htm.bind(React.createElement);
 
@@ -41,6 +42,7 @@ function App(){
  else if(route==='\/ntr/slab'){title='NTR Slab Construction';subtitle='Detailed slab expense statement';page=html`<${SlabPage} data=${data} reload=${reload} />`}
  else if(route==='\/workflow'){title='Workflow Board';subtitle='Tasks, assignments and completion tracking';page=html`<${WorkflowPage} />`}
  else if(route==='\/approvals'){title='Payment Approvals';subtitle='Approve, reject and review financial entries';page=html`<${ApprovalsPage} data=${data} navigate=${navigate} />`}
+ else if(route==='\/schedule'){title='Payment Schedule';subtitle='Due-date forecast and settlement status';page=html`<${PaymentSchedulePage} data=${data} navigate=${navigate} />`}
  else if(route.startsWith('/ntr/')||route.startsWith('/ggh/')){const [,project,section]=route.split('/');const projectName=project==='ntr'?'NTR Vidhya Seva Trust':'GGH Electrical Work';if(section==='centre'){title=projectName+' - Payment Centre';subtitle='Outstanding dues and payment history';page=html`<${PaymentCentrePage} project=${project} data=${data} reload=${reload} navigate=${navigate} />`}else if(section==='daily'){title=projectName+' - Daily Payments';subtitle='Worker and sender wage entries';page=html`<${DailyPage} project=${project} data=${data} reload=${reload} />`}else if(section==='vendor'){title=projectName+' - Vendor Payments';subtitle='Materials, rentals and expenses';page=html`<${VendorPage} project=${project} data=${data} reload=${reload} />`}}
  return html`<${Layout} title=${title} subtitle=${subtitle} onReset=${reset}>${page}</${Layout}>`;
 }

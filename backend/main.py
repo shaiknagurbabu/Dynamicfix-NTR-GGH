@@ -328,4 +328,4 @@ def normalize(project: str, section: str, record: Dict[str, Any]) -> None:
     elif section == "outstanding":
         cost = float(record.get("cost") or 0)
         paid = float(record.get("paid") or 0)
-        record.update({"cost": cost, "paid": paid, "pending": cost - paid})
+        record.update({"cost": cost, "paid": paid, "pending": cost - paid, "dueDate": str(record.get("dueDate") or "")})
